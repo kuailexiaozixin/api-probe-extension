@@ -82,7 +82,7 @@ function extractVariables(responseBody, extractPaths) {
 function replaceVarsInBody(body, vars) {
   if (!body) return body;
   if (typeof body === 'string') {
-    return body.replace(/\{\{(\w+)\}\}/g, (match, key) => {
+    return body.replace(/\{\{([\w.]+)\}\}/g, (match, key) => {
       return vars.has(key) ? String(vars.get(key)) : match;
     });
   }
@@ -90,7 +90,7 @@ function replaceVarsInBody(body, vars) {
     const result = {};
     for (const [k, v] of Object.entries(body)) {
       if (typeof v === 'string') {
-        result[k] = v.replace(/\{\{(\w+)\}\}/g, (match, key) => {
+        result[k] = v.replace(/\{\{([\w.]+)\}\}/g, (match, key) => {
           return vars.has(key) ? String(vars.get(key)) : match;
         });
       } else {
@@ -108,7 +108,7 @@ function replaceVarsInHeaders(headers, vars) {
   const result = {};
   for (const [k, v] of Object.entries(headers)) {
     if (typeof v === 'string') {
-      result[k] = v.replace(/\{\{(\w+)\}\}/g, (match, key) => {
+      result[k] = v.replace(/\{\{([\w.]+)\}\}/g, (match, key) => {
         return vars.has(key) ? String(vars.get(key)) : match;
       });
     } else {

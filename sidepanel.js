@@ -5143,33 +5143,24 @@ function buildWorkflowExport() {
 // 构建变量依赖关系：分析哪些步骤提取了变量，哪些步骤使用了这些变量
 function buildVariableDependencies(steps) {
   var varUsage = {};
-  // 检查请求体中是否有 {{varName}} 引用
+  // 键语法与 content 替换器对齐：含点号路径，如 {{user.id}}（旧 \w+ 匹不到点号，导致依赖图恒空）
+  function scan(s, idx) {
+    if (typeof s !== 'string') return;
+    var ms = s.match(/\{\{([\w.]+)\}\}/g);
+    if (!ms) return;
+    for (var k = 0; k < ms.length; k++) {
+      var vn = ms[k].replace(/\{\{|\}\}/g, '');
+      if (!varUsage[vn]) varUsage[vn] = [];
+      varUsage[vn].push(idx);
+    }
+  }
   for (var i = 0; i < steps.length; i++) {
     var step = steps[i];
-    if (step.request_body && typeof step.request_body === 'string') {
-      var matches = step.request_body.match(/\{\{(\w+)\}\}/g);
-      if (matches) {
-        for (var j = 0; j < matches.length; j++) {
-          var varName = matches[j].replace(/\{\{|\}\}/g, '');
-          if (!varUsage[varName]) varUsage[varName] = [];
-          varUsage[varName].push(i + 1);
-        }
-      }
-    }
-    // 检查请求头中是否有 {{varName}} 引用
+    scan(step.request_body, i + 1);
+    scan(step.url, i + 1);
     if (step.request_headers) {
       for (var key in step.request_headers) {
-        var val = step.request_headers[key];
-        if (typeof val === 'string') {
-          var matches = val.match(/\{\{(\w+)\}\}/g);
-          if (matches) {
-            for (var j = 0; j < matches.length; j++) {
-              var varName = matches[j].replace(/\{\{|\}\}/g, '');
-              if (!varUsage[varName]) varUsage[varName] = [];
-              varUsage[varName].push(i + 1);
-            }
-          }
-        }
+        scan(step.request_headers[key], i + 1);
       }
     }
   }
