@@ -273,10 +273,17 @@ window.fetch = async function(input, init) {
         }, '*');
       }
       if (extractPaths.length > 0) {
+        // 先清掉本请求上一轮提取出的键，避免重应用「不同路径」时旧键永久残留
+        if (!window.__apiProbeExtractedKeysByReq) window.__apiProbeExtractedKeysByReq = {};
+        const prevKeys = window.__apiProbeExtractedKeysByReq[reqId] || [];
+        for (const pk of prevKeys) workflowVars.delete(pk);
         const extracted = extractVariables(responseBody, extractPaths);
+        const newKeys = [];
         for (const [key, value] of Object.entries(extracted)) {
           workflowVars.set(key, value);
+          newKeys.push(key);
         }
+        window.__apiProbeExtractedKeysByReq[reqId] = newKeys;
         // 通知侧边栏变量已更新
         window.postMessage({
           source: 'API_PROBE_MAIN',
@@ -458,10 +465,17 @@ XMLHttpRequest.prototype.send = function(body) {
       }
       const extractPaths = info.extractFields || [];
       if (extractPaths.length > 0) {
+        // 同 fetch 块：先清本请求上一轮提取键，避免重应用时旧键残留
+        if (!window.__apiProbeExtractedKeysByReq) window.__apiProbeExtractedKeysByReq = {};
+        const prevKeys = window.__apiProbeExtractedKeysByReq[reqId] || [];
+        for (const pk of prevKeys) workflowVars.delete(pk);
         const extracted = extractVariables(responseBody, extractPaths);
+        const newKeys = [];
         for (const [key, value] of Object.entries(extracted)) {
           workflowVars.set(key, value);
+          newKeys.push(key);
         }
+        window.__apiProbeExtractedKeysByReq[reqId] = newKeys;
         window.postMessage({
           source: 'API_PROBE_MAIN',
           type: 'API_PROBE_VARS_UPDATED',

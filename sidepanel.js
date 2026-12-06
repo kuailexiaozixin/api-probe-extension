@@ -814,11 +814,6 @@ function renderRequests() {
         }, () => {
           applyBtn.textContent = paths.length ? '已配 ' + paths.length + ' 条' : '已清空';
           applyBtn.style.background = paths.length ? '#059669' : '#6b7280';
-          // 重应用前清掉这些路径的旧提取值，避免旧值与即将重新提取的值并存
-          for (var pi = 0; pi < paths.length; pi++) {
-            delete workflowVars[paths[pi]];
-          }
-          updateVarsPanel();
           setTimeout(() => {
             applyBtn.textContent = '\u5e94\u7528';
             applyBtn.style.background = '#3b82f6';
