@@ -410,6 +410,8 @@ chrome.runtime.onMessage.addListener((msg) => {
       pageUrl: uiData.pageUrl || (uiData.data ? uiData.data.pageUrl : '') || '',
       storageSnapshot: uiData.data ? (uiData.data.storageState || null) : null,
     });
+    // 内存侧与 requests 的 2000 条窗对齐：裁掉最旧事件，避免海量交互/截图时 events 无上限增长
+    if (events.length > 2000) events.splice(0, events.length - 2000);
     renderEvents();
     return;
   }
