@@ -684,36 +684,8 @@ function renderRequests() {
 
   const sorted = [...filteredRequests];
 
-    // Event type colors (DOM interaction events)
-    var evtColors = { ui: 'method-EVT-UI' };
-    var evtLabels = { ui: 'UI' };
 
   reqList.innerHTML = sorted.map((req, i) => {
-
-    // ---- Event items ----
-    if (req._isEvent) {
-      var ec = evtColors[req.eventType] || 'method-GET';
-      var el = evtLabels[req.eventType] || req.eventType.toUpperCase();
-      var sub = req.eventSubtype || '';
-      var detail = req.requestBody || '';
-      var expandedClass = req._expanded ? ' expanded' : '';
-      var time = new Date(req.timestamp).toLocaleTimeString();
-
-      return '<div class="req-item evt-item' + expandedClass + '" data-idx="' + i + '">'
-        + '<div class="req-summary">'
-        + '<span class="req-method ' + ec + '">' + el + '</span>'
-        + '<span class="req-status" style="color:#6b7280">' + sub + '</span>'
-        + '<span class="req-path" title="' + escapeHtml(detail) + '">' + escapeHtml(detail.substring(0, 80)) + '</span>'
-        + '<span class="req-duration">' + time + '</span>'
-        + '<span class="req-expand">\u25b6</span></div>'
-        + '<div class="req-detail">'
-        + '<div class="detail-section"><div class="detail-label">TYPE</div><div class="detail-value">' + escapeHtml(req.eventType + '.' + sub) + '</div></div>'
-        + (req.url ? '<div class="detail-section"><div class="detail-label">URL</div><div class="detail-value">' + escapeHtml(req.url) + '</div></div>' : '')
-        + (detail ? '<div class="detail-section"><div class="detail-label">DATA</div><div class="detail-value">' + escapeHtml(detail) + '</div></div>' : '')
-        + '<div class="detail-section"><div class="detail-label">TIME</div><div class="detail-value">' + escapeHtml(req.timestamp) + '</div></div>'
-        + '</div></div>';
-    }
-
     // ---- API Request items ----
     var displayMethod = req.type === 'SOCKETIO' ? 'SOCKETIO' : (req.type === 'MQTT' ? 'MQTT' : (isGraphQL(req) ? 'GQL' : req.method));
     const mc = methodColors[displayMethod] || 'method-GET';
