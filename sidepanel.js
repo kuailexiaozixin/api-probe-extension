@@ -276,6 +276,12 @@ chrome.runtime.onMessage.addListener((msg) => {
     if (msg.data.extractFields) msg.data.extractFields = msg.data.extractFields || [];
     if (msg.data.dependencies === undefined) msg.data.dependencies = [];
     requests.push(msg.data);
+    // 内存侧与存储窗（2000 条）对齐：同步裁掉最旧，避免海量录制时内存无上限增长
+    var _cap = 2000;
+    if (requests.length > _cap) {
+      var _drop = requests.splice(0, requests.length - _cap);
+      for (var _ci = 0; _ci < _drop.length; _ci++) _receivedIds.delete(_drop[_ci].id);
+    }
     saveRequests();
     applyFilters();
     updateStatus();
