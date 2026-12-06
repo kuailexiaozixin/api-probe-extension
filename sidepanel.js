@@ -301,7 +301,7 @@ chrome.runtime.onMessage.addListener((msg) => {
         break;
       }
     }
-    if (ctxRequest && ctxRequest.id === msg.data.id) renderRequest(ctxRequest);
+    if (ctxRequest && ctxRequest.id === msg.data.id) renderRequests();
     saveRequests();
     return;
   }
@@ -315,7 +315,7 @@ chrome.runtime.onMessage.addListener((msg) => {
         break;
       }
     }
-    if (ctxRequest && ctxRequest.id === msg.data.id) renderRequest(ctxRequest);
+    if (ctxRequest && ctxRequest.id === msg.data.id) renderRequests();
     saveRequests();
     return;
   }
