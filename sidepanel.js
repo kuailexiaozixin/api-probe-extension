@@ -374,6 +374,7 @@ chrome.runtime.onMessage.addListener((msg) => {
             timestamp: new Date().toISOString(),
             pageUrl: msg.data ? msg.data.url : '',
           });
+          if (events.length > 2000) events.splice(0, events.length - 2000); // 截图 dataUrl 是 PNG base64，events 最肥载荷
           renderEvents();
         });
       } catch(e) {
