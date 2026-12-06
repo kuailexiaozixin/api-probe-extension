@@ -856,13 +856,13 @@ function updateVarsPanel() {
       depHtml += '<div style="font-size:10px;line-height:1.6">';
       for (var depKey in wf.variable_dependencies) {
         var dep = wf.variable_dependencies[depKey];
+        // dep 是「使用步骤号数组」：哪个变量在哪些步骤的 body/url/headers 里被 {{...}} 引用
+        var usedSteps = Array.isArray(dep) ? dep : [];
         depHtml += '<div style="display:flex;align-items:center;gap:4px;margin:2px 0">';
         depHtml += '<span style="color:#2563eb;font-weight:500">' + depKey + '</span>';
-        depHtml += '<span style="color:#9ca3af">←</span>';
-        depHtml += '<span style="color:#059669">步骤 ' + (dep.source_step || '?') + '</span>';
-        if (dep.used_by && dep.used_by.length > 0) {
+        if (usedSteps.length > 0) {
           depHtml += '<span style="color:#9ca3af">→</span>';
-          depHtml += '<span style="color:#8b5cf6">' + dep.used_by.map(function(u) { return '步骤' + u; }).join(', ') + '</span>';
+          depHtml += '<span style="color:#8b5cf6">步骤 ' + usedSteps.map(function(u) { return u; }).join(', ') + '</span>';
         }
         depHtml += '</div>';
       }
