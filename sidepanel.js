@@ -1314,9 +1314,11 @@ function genPython(method, url, hdr, body, ctype) {
 
   if (hasBody) {
 
+    var isJsonCt = typeof ctype === 'string' && ctype.toLowerCase().indexOf('application/json') !== -1;
     if (typeof body === 'string') {
 
-      try { JSON.parse(body); bodyArg = 'json=' + body; } catch(e) { bodyArg = 'data=' + JSON.stringify(body); }
+      if (isJsonCt) { bodyArg = 'json=' + body; }
+      else { try { JSON.parse(body); bodyArg = 'json=' + body; } catch(e) { bodyArg = 'data=' + JSON.stringify(body); } }
 
     } else { bodyArg = 'json=' + JSON.stringify(body, null, 4); }
 
@@ -1352,9 +1354,11 @@ function genPythonHttpx(method, url, hdr, body, ctype) {
 
   if (hasBody) {
 
+    var isJsonCtX = typeof ctype === 'string' && ctype.toLowerCase().indexOf('application/json') !== -1;
     if (typeof body === 'string') {
 
-      try { JSON.parse(body); bodyArg = 'json=' + body; } catch(e) { bodyArg = 'content=' + JSON.stringify(body); }
+      if (isJsonCtX) { bodyArg = 'json=' + body; }
+      else { try { JSON.parse(body); bodyArg = 'json=' + body; } catch(e) { bodyArg = 'content=' + JSON.stringify(body); } }
 
     } else { bodyArg = 'json=' + JSON.stringify(body, null, 4); }
 

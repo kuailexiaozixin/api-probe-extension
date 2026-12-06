@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "API Probe",
-  "version": "1.9.5",
+  "version": "1.9.6",
   "description": "录制并探测网页中的 API 请求，自动分析端点、参数和响应格式",
   "permissions": [
     "storage",
