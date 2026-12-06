@@ -4,9 +4,6 @@
 
 let recording = false;
 let requestCount = 0;
-// 请求 id 必须跨页面加载全局唯一：以时间基数为盐、计数递增，避免 reload 后 id 与已录记录撞号被 sidepanel 去重丢弃
-const _reqSalt = Date.now();
-function nextReqId() { return _reqSalt + (++requestCount); }
 let currentStep = 0;
 const API_TIMEOUT = 30000; // 30s 超时
 
@@ -129,7 +126,7 @@ window.fetch = async function(input, init) {
   const url = typeof input === 'string' ? input
     : (input instanceof Request ? input.url : input?.href || '');
   const method = init?.method || (input instanceof Request ? input.method : 'GET');
-  const reqId = nextReqId();
+  const reqId = ++requestCount;
   const startTime = Date.now();
   let requestBody = null;
   const callStack = captureStack();
@@ -357,7 +354,7 @@ XMLHttpRequest.prototype.send = function(body) {
     } catch {}
   }
 
-  const reqId = nextReqId();
+  const reqId = ++requestCount;
 
   // ---- XHR-based SSE 流式消息捕获 ----
   this.addEventListener('readystatechange', () => {
@@ -486,7 +483,7 @@ window.EventSource = function(url, eventSourceInitDict) {
     try { esUrl = new URL(esUrl, window.location.origin).href; } catch(e) {}
   }
   var es = new OrigEventSource(url, eventSourceInitDict);
-  var reqId = nextReqId();
+  var reqId = ++requestCount;
   var recorded = false;
 
   var origAddEventListener = es.addEventListener.bind(es);
@@ -559,6 +556,8 @@ function detectWsProtocol(url) {
   if (!url) return 'WEBSOCKET';
   var l = url.toLowerCase();
   if (l.indexOf('collab') >= 0 || l.indexOf('sync') >= 0) return 'COLLAB';
+  if (l.indexOf('/mqtt') >= 0) return 'MQTT';
+  if (l.indexOf('/socket.io') >= 0 || l.indexOf('/socketio') >= 0) return 'SOCKETIO';
   if (l.indexOf('/ws') >= 0 || l.indexOf('/socket') >= 0) return 'WS';
   return 'WEBSOCKET';
 }
@@ -573,7 +572,7 @@ window.WebSocket = function(url, protocols) {
   }
   var ws = new OrigWebSocket(url, protocols);
   try {
-  var reqId = nextReqId();
+  var reqId = ++requestCount;
   var recorded = false;
 
   var origSend = ws.send.bind(ws);
@@ -1455,8 +1454,12 @@ function stopVisibilityObserver() {
 // ---- 2. Iframe 事件完整路由 ----
 // 向所有iframe广播录制状态并收集iframe内的postMessage事件
 (function() {
+  var _origPostMessage = window.postMessage;
+  
   // 当录制状态改变时，广播到所有iframe
-
+  var _origRecordingHandler = window.addEventListener;
+  var _apiProbeMsgHandler = null;
+  
   // 在消息监听中增强iframe处理
   // 已有代码会在API_PROBE_SET_RECORDING时向iframe广播，这里补充：
   // 收集iframe内产生的事件
