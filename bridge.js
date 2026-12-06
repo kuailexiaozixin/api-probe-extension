@@ -53,3 +53,9 @@ chrome.runtime.onMessage.addListener((msg) => {
 
 // 页面加载时查询当前录制状态（解决页面刷新后录制信号丢失的问题）
 chrome.runtime.sendMessage({ type: 'API_PROBE_GET_RECORDING' }).catch(function() {});
+
+// ---- 兜底：已装桩的标签若早于「开录制」装好，靠 background 在 SET_RECORDING 时
+//      对全部标签 tabs.sendMessage 补推一次（background.js L87-91）跟上开关。
+// 注：chrome.storage.session 在 content-script(ISOLATED) 世界读不到 SW 写的值
+//      （作用域不同，实测 get 返回 {}），故不走 storage 轮询，回归 tabs.sendMessage 广播。
+//      桩侧 initRecordingBridge（content.js L14-27）接 source:'API_PROBE_BRIDGE' 的推送。

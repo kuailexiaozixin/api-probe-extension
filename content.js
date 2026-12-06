@@ -7,6 +7,25 @@ let requestCount = 0;
 let currentStep = 0;
 const API_TIMEOUT = 30000; // 30s 超时
 
+// ---- 录制开关同步（MAIN 世界桩读不到 chrome.storage.session，靠 ISOLATED bridge 转发）----
+// 通道：SW API_PROBE_SET_RECORDING → background 广播 → bridge.js(ISOLATED) → window.postMessage
+//       (source:'API_PROBE_BRIDGE') → 这里（MAIN 桩）设 recording。
+// 已打开标签的兜底注入后，下一次开录制经此通道跟上；无需 chrome.storage.session。
+(function initRecordingBridge() {
+  try {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('message', function (e) {
+        var d = e && e.data;
+        if (!d || d.source !== 'API_PROBE_BRIDGE') return;
+        if (d.type === 'API_PROBE_SET_RECORDING' || d.type === 'API_PROBE_RECORDING_CHANGED') {
+          recording = !!d.recording;
+          try { window.__apRecSentinel = { recording: recording, ts: Date.now() }; } catch (x) {}
+        }
+      });
+    }
+  } catch (e) {}
+})();
+
 // ---- 工作流变量存�?----
 // 存储提取的变量，支持 {{varName}} 引用语法
 var workflowVars = new Map();
@@ -223,6 +242,9 @@ window.fetch = async function(input, init) {
       }
     }, '*');
 
+    // 自录探针：暴露最近一次 fetch 记录（CDP 驱动核验用）
+    try { if (typeof window !== 'undefined') window.__apiProbeLastRecord = { id: reqId, url: url, method: method, status: response.status, ts: Date.now() }; } catch (e) {}
+
     // ---- 基于 fetch API �?SSE 流式消息捕获 ----
     if (contentType.includes('text/event-stream') && response.body) {
       var sseClone = response.clone();
@@ -427,6 +449,9 @@ XMLHttpRequest.prototype.send = function(body) {
     } catch {
       responseBody = this.responseText?.slice(0, 51200);
     }
+
+    // 自录探针：暴露最近一次 XHR 记录（CDP 驱动核验用，与 fetch 桩 __apiProbeLastRecord 对称）
+    try { if (typeof window !== 'undefined') window.__apiProbeLastXhr = { id: reqId, url: info.url, method: info.method, status: this.status, recording: !!recording, ts: Date.now() }; } catch (e) {}
 
     // 发送录制数�?
     window.postMessage({
