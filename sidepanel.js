@@ -907,8 +907,9 @@ function saveRequests() {
         toSave = toSave.slice(toSave.length - 2000);
       }
 
-      // 同时保存去重 ID 集合（转为数组）
+      // 同时保存去重 ID 集合（转为数组）：随请求窗同步截断，避免无上限增长
       var idsArray = Array.from(_receivedIds);
+      if (idsArray.length > 2000) idsArray = idsArray.slice(idsArray.length - 2000);
 
       chrome.storage.local.set({ apiProbeRequests: toSave, apiProbeReceivedIds: idsArray }, function() {
 
