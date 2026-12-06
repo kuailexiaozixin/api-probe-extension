@@ -5079,8 +5079,9 @@ function buildWorkflowExport() {
         extract_fields: r.extractFields || [],
         // 依赖链：当前步骤依赖的步骤 ID 列表
         dependencies: r.dependencies || [],
-        // 变量快照：步骤执行时的变量状态
-        variables_at_step: currentStepVars[stepNum - 1] || {},
+        // 变量快照：用 content 侧该请求的 step 号取快照（r.step 由 content ++currentStep 生成）
+        // 旧的 currentStepVars[stepNum - 1] 用的是本地 0 基计数器的 key，与 content 的 1 基 step 键空间错位，多数请求取到 {}
+        variables_at_step: (r.step != null && currentStepVars[r.step]) ? currentStepVars[r.step] : (currentStepVars[stepNum - 1] || {}),
       };
       // Add SSE/WS messages if present
       if (r.sseMessages && r.sseMessages.length > 0) {
