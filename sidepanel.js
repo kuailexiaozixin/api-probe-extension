@@ -1258,9 +1258,9 @@ function generateSnippet(fmt, req) {
 
     case 'curl': return genCurl(method, url, hdr, body);
 
-    case 'python': return genPython(method, url, hdr, body);
+    case 'python': return genPython(method, url, hdr, body, req.contentType);
 
-    case 'python-httpx': return genPythonHttpx(method, url, hdr, body);
+    case 'python-httpx': return genPythonHttpx(method, url, hdr, body, req.contentType);
 
     case 'js-fetch': return genJsFetch(method, url, hdr, body);
 
@@ -1298,7 +1298,7 @@ function genCurl(method, url, hdr, body) {
 
 }
 
-function genPython(method, url, hdr, body) {
+function genPython(method, url, hdr, body, ctype) {
 
   var sp = '    ';
 
@@ -1336,7 +1336,7 @@ function genPython(method, url, hdr, body) {
 
 }
 
-function genPythonHttpx(method, url, hdr, body) {
+function genPythonHttpx(method, url, hdr, body, ctype) {
 
   var sp = '    ';
 
