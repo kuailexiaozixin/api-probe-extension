@@ -29,9 +29,6 @@ let keywordFilter = '';
 
 let ctxRequest = null;
 
-// 提取字段配置面板
-var extractFieldModal = null;
-
 const reqList = document.getElementById('req-list');
 
 const btnRecord = document.getElementById('btnRecord');
