@@ -5375,6 +5375,21 @@ function generatePythonPlaywright(steps) {
     
     if (s.type === 'http' || s.type === 'sse' || s.type === 'websocket') {
       lines.push(comment + 'API: ' + (s.method || 'GET') + ' ' + (s.url || ''));
+      if (s.sse_messages && s.sse_messages.length > 0) {
+        lines.push('    # SSE messages (' + s.sse_messages.length + ' captured, showing last ' + Math.min(s.sse_messages.length, 20) + '):');
+        for (var si3 = Math.max(0, s.sse_messages.length - 20); si3 < s.sse_messages.length; si3++) {
+          var sse3 = s.sse_messages[si3];
+          lines.push('    #   [' + (sse3.event || 'message') + '] ' + escapeJsString(String(sse3.data || '').substring(0, 200)));
+        }
+      }
+      if (s.ws_messages && s.ws_messages.length > 0) {
+        lines.push('    # WebSocket messages (' + s.ws_messages.length + ' captured, showing last ' + Math.min(s.ws_messages.length, 20) + '):');
+        for (var wi3 = Math.max(0, s.ws_messages.length - 20); wi3 < s.ws_messages.length; wi3++) {
+          var ws3 = s.ws_messages[wi3];
+          var dir3 = ws3.direction === 'send' ? '>>' : (ws3.direction === 'receive' ? '<<' : 'xx');
+          lines.push('    #   ' + dir3 + ' ' + escapeJsString(String(ws3.data || (ws3.code || '') + ' ' + (ws3.reason || '')).substring(0, 200)));
+        }
+      }
       lines.push('    # await page.wait_for_response(');
       lines.push('    #     lambda resp: "' + escapeJsString(getUrlPath(s.url)) + '" in resp.url and resp.status == ' + (s.status || 200));
       lines.push('    # )');
