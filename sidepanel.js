@@ -1314,10 +1314,11 @@ function genPython(method, url, hdr, body, ctype) {
 
   if (hasBody) {
 
-    var isJsonCt = typeof ctype === 'string' && ctype.toLowerCase().indexOf('application/json') !== -1;
+    var ctKnown = typeof ctype === 'string' && ctype.trim() !== '';
+    var isJsonCt = ctKnown && ctype.toLowerCase().indexOf('application/json') !== -1;
     if (typeof body === 'string') {
 
-      if (isJsonCt) { bodyArg = 'json=' + body; }
+      if (ctKnown) { bodyArg = isJsonCt ? ('json=' + body) : ('data=' + JSON.stringify(body)); }
       else { try { JSON.parse(body); bodyArg = 'json=' + body; } catch(e) { bodyArg = 'data=' + JSON.stringify(body); } }
 
     } else { bodyArg = 'json=' + JSON.stringify(body, null, 4); }
@@ -1354,10 +1355,11 @@ function genPythonHttpx(method, url, hdr, body, ctype) {
 
   if (hasBody) {
 
-    var isJsonCtX = typeof ctype === 'string' && ctype.toLowerCase().indexOf('application/json') !== -1;
+    var ctKnownX = typeof ctype === 'string' && ctype.trim() !== '';
+    var isJsonCtX = ctKnownX && ctype.toLowerCase().indexOf('application/json') !== -1;
     if (typeof body === 'string') {
 
-      if (isJsonCtX) { bodyArg = 'json=' + body; }
+      if (ctKnownX) { bodyArg = isJsonCtX ? ('json=' + body) : ('content=' + JSON.stringify(body)); }
       else { try { JSON.parse(body); bodyArg = 'json=' + body; } catch(e) { bodyArg = 'content=' + JSON.stringify(body); } }
 
     } else { bodyArg = 'json=' + JSON.stringify(body, null, 4); }
