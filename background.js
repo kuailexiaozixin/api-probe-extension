@@ -45,6 +45,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     });
     return false;
   }
+  if (msg.type === 'API_PROBE_SET_EXTRACT_FIELDS') {
+    // sidepanel -> background -> 对应 tab 的 content script（按 reqId，用后即删）
+    var targetTab = msg.tabId != null ? msg.tabId : (sender.tab ? sender.tab.id : null);
+    if (targetTab != null) {
+      chrome.tabs.sendMessage(targetTab, {
+        type: 'API_PROBE_SET_EXTRACT_FIELDS',
+        requestId: msg.requestId,
+        fields: msg.fields || []
+      }).catch(function() {});
+    }
+    return false;
+  }
   if (msg.type === 'API_PROBE_PROXY_FETCH') {
     var proxyReq = {
       method: msg.options.method || 'GET',

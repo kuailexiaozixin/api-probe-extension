@@ -759,6 +759,7 @@ function renderRequests() {
 + (req.wsMessages && req.wsMessages.length ? '<div class="detail-section"><div class="detail-label">WebSocket \u6d88\u606f (' + req.wsMessages.length + ')</div><div class="detail-value ws-view">' + req.wsMessages.map(function(m) { var dir = m.direction === 'send' ? '\u2192' : (m.direction === 'receive' ? '\u2190' : (m.direction === 'close' ? '\u2715' : '\u26a0')); var cls = m.direction === 'send' ? 'ws-send' : (m.direction === 'receive' ? 'ws-receive' : 'ws-event'); var extra = m.direction === 'close' ? (' code=' + (m.code||'') + ' reason=' + escapeHtml(m.reason||'')) : ''; return '<div class=\"ws-msg ' + cls + '\"><span class=\"ws-dir\">' + dir + '</span><span class=\"ws-data\">' + escapeHtml((m.data||extra||'').toString().substring(0,500)) + '</span></div>'; }).reverse().join('') + '</div></div>' : '')
 
 + '<div class="detail-section"><div class="detail-label">\u65f6\u95f4</div><div class="detail-value">' + new Date(req.timestamp).toLocaleTimeString() + '</div></div>'
++ '<div class="detail-section"><div class="detail-label">\u63d0\u53d6\u5b57\u6bb5</div><div style="display:flex;gap:4px;margin-top:2px"><input type="text" class="req-extract-input" data-rid="' + (req.id != null ? req.id : '') + '" placeholder="\u9017\u5206\u591a\u8def\u5f84\uff0c\u5982 data.token, user.id" style="flex:1;padding:3px 6px;font-size:10px;border:1px solid #d1d5db;border-radius:4px" /><button class="req-extract-apply" data-rid="' + (req.id != null ? req.id : '') + '" style="background:#3b82f6;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:10px;cursor:pointer">\u5e94\u7528</button></div></div>'
 
       + '</div></div>';
 
@@ -794,6 +795,32 @@ function renderRequests() {
       const req = sorted[idx];
       if (req) showCtxMenu(e, req);
     });
+
+    // —— 提取字段：点「应用」把路径发到 content script（按 reqId，用后即删）——
+    const applyBtn = el.querySelector('.req-extract-apply');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rid = applyBtn.dataset.rid;
+        const inp = el.querySelector('.req-extract-input');
+        const raw = inp && inp.value ? inp.value : '';
+        const paths = raw.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
+        if (!rid) { applyBtn.textContent = '无ID'; return; }
+        chrome.runtime.sendMessage({
+          type: 'API_PROBE_SET_EXTRACT_FIELDS',
+          tabId: currentTabId,
+          requestId: rid,
+          fields: paths,
+        }, () => {
+          applyBtn.textContent = paths.length ? '已配 ' + paths.length + ' 条' : '已清空';
+          applyBtn.style.background = paths.length ? '#059669' : '#6b7280';
+          setTimeout(() => {
+            applyBtn.textContent = '\u5e94\u7528';
+            applyBtn.style.background = '#3b82f6';
+          }, 1400);
+        });
+      });
+    }
 
   });
 

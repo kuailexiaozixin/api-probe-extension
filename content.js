@@ -258,8 +258,11 @@ window.fetch = async function(input, init) {
 
     // ---- 响应值提取并存储到工作流变量 ----
     if (responseBody && typeof responseBody === 'object') {
-      const record = window.__apiProbeLastRecord || {};
-      const extractPaths = record.extractFields || [];
+      // 按 reqId 查 UI 配好的提取字段（listener 写入 __apiProbeExtractByReq[requestId]），用后即删
+      var extractMap = window.__apiProbeExtractByReq || {};
+      var extractPaths = extractMap[reqId] || [];
+      if (extractPaths.length > 0) delete extractMap[reqId];
+      window.__apiProbeExtractByReq = extractMap;
       // 自动提取关键字段
       var autoExtracted = autoExtractFields(responseBody);
       if (Object.keys(autoExtracted).length > 0) {
@@ -280,7 +283,7 @@ window.fetch = async function(input, init) {
           type: 'API_PROBE_VARS_UPDATED',
           data: {
             vars: Object.fromEntries(workflowVars),
-            step: record.step || currentStep
+            step: currentStep
           }
         }, '*');
       }
@@ -725,7 +728,9 @@ window.addEventListener('message', (event) => {
   // 设置提取字段（从 UI 配置�?
   if (msg.type === 'API_PROBE_SET_EXTRACT_FIELDS') {
     const { requestId, fields } = msg;
-    window.__apiProbeLastRecord = { step: currentStep, extractFields: fields || [] };
+    // 存按 reqId 的 Map，避免单一全局槽被下一个请求覆盖
+    if (!window.__apiProbeExtractByReq) window.__apiProbeExtractByReq = {};
+    if (requestId != null) window.__apiProbeExtractByReq[requestId] = fields || [];
     console.log('[API Probe] Set extract fields for request', requestId, fields);
   }
 });
