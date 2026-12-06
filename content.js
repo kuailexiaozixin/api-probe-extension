@@ -477,7 +477,7 @@ XMLHttpRequest.prototype.send = function(body) {
 // ---- SSE (EventSource) 拦截 ----
 const OrigEventSource = window.EventSource;
 window.EventSource = function(url, eventSourceInitDict) {
-  if (!recording) return new OrigEventSource(url, eventSourceInitDict);
+  // wrap even when not recording: onopen re-checks recording
   var esUrl = typeof url === 'string' ? url : (url ? url.href : '');
   if (esUrl && !esUrl.match(/^https?:\/\//i)) {
     try { esUrl = new URL(esUrl, window.location.origin).href; } catch(e) {}
@@ -496,8 +496,9 @@ window.EventSource = function(url, eventSourceInitDict) {
   };
 
   es.onopen = function() {
-    if (!recording || recorded) return;
+    if (recorded) return;
     recorded = true;
+    // post unconditionally: sidepanel filters by recording state and tabId
     window.postMessage({
       source: 'API_PROBE_MAIN',
       type: 'API_PROBE_RECORD',
@@ -677,7 +678,7 @@ window.EventSource.prototype = OrigEventSource.prototype;
 // ---- 消息监听 (via postMessage from bridge) ----
 window.addEventListener('message', (event) => {
   if (event.source !== window) return;
-  if (!event.data || event.data.source !== 'API_PROBE_BRIDGE') return;
+  if (!event.data || (event.data.source !== 'API_PROBE_BRIDGE' && event.data.source !== 'API_PROBE_MAIN')) return;
   const msg = event.data;
   if (msg.type === 'API_PROBE_SET_RECORDING') {
     recording = msg.recording;
