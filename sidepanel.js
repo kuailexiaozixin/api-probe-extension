@@ -342,6 +342,7 @@ chrome.runtime.onMessage.addListener((msg) => {
       timestamp: conData.timestamp || new Date().toISOString(),
     });
     if (window._consoleEvents.length > 100) window._consoleEvents.splice(0, window._consoleEvents.length - 100);
+    if (events.length > 2000) events.splice(0, events.length - 2000); // 与 UI 事件/截图同窗
     events.push({
       id: 'console_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       type: 'ui',
