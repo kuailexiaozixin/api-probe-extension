@@ -5188,7 +5188,7 @@ function generatePlaywrightCode(language) {
   }
   
   // 将配套文件信息传入代码编辑器
-  var ext = language === 'node' ? '.spec.js' : '.spec.py';
+  var ext = language === 'node' ? '.spec.js' : '.py';
   var auxInfo = '\n\n/* --- 配套文件 --- */\n';
   for (var ai = 0; ai < auxFiles.length; ai++) {
     auxInfo += '/* ' + auxFiles[ai].filename + ' :\n' + auxFiles[ai].content.split('\n').map(function(l) { return ' * ' + l; }).join('\n') + '\n */\n';
@@ -5241,6 +5241,21 @@ function generateNodePlaywright(steps) {
     if (s.type === 'http' || s.type === 'sse' || s.type === 'websocket') {
       // Skip auto-generated API calls (like telemetry), only note them
       lines.push(comment + 'API: ' + (s.method || 'GET') + ' ' + (s.url || ''));
+      if (s.sse_messages && s.sse_messages.length > 0) {
+        lines.push('    // SSE messages (' + s.sse_messages.length + ' captured, showing last ' + Math.min(s.sse_messages.length, 20) + '):');
+        for (var si2 = Math.max(0, s.sse_messages.length - 20); si2 < s.sse_messages.length; si2++) {
+          var sse = s.sse_messages[si2];
+          lines.push('    //   [' + (sse.event || 'message') + '] ' + escapeJsString(String(sse.data || '').substring(0, 200)));
+        }
+      }
+      if (s.ws_messages && s.ws_messages.length > 0) {
+        lines.push('    // WebSocket messages (' + s.ws_messages.length + ' captured, showing last ' + Math.min(s.ws_messages.length, 20) + '):');
+        for (var wi2 = Math.max(0, s.ws_messages.length - 20); wi2 < s.ws_messages.length; wi2++) {
+          var ws = s.ws_messages[wi2];
+          var dir = ws.direction === 'send' ? '>>' : (ws.direction === 'receive' ? '<<' : 'xx');
+          lines.push('    //   ' + dir + ' ' + escapeJsString(String(ws.data || (ws.code || '') + ' ' + (ws.reason || '')).substring(0, 200)));
+        }
+      }
       lines.push('    // const response = await page.waitForResponse(');
       lines.push('    //   resp => resp.url().includes("' + escapeJsString(getUrlPath(s.url)) + '") && resp.status() === ' + (s.status || 200));
       lines.push('    // );');
